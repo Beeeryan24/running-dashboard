@@ -253,6 +253,7 @@
         const paceData = filtered.map(r => r.pace);
         const xs = paceData.map((_, i) => i);
         const trendData = linearRegression(xs, paceData);
+        const rollN = 7; const rolling = paceData.map((_, i) => { const w = paceData.slice(Math.max(0, i - rollN + 1), i + 1); return +(w.reduce((x, y) => x + y, 0) / w.length).toFixed(2); });
         const ctx = document.getElementById('chart-pace').getContext('2d');
         chartInstances['chart-pace'] = new Chart(ctx, {
             type: 'line',
@@ -260,7 +261,8 @@
                 labels,
                 datasets: [
                     { label: 'Pace (min/mi)', data: paceData, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.12)', tension: 0.3, pointRadius: 2, borderWidth: 2, fill: true },
-                    { label: 'Trend', data: trendData, borderColor: '#f59e0b', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false }
+                    { label: '7-' + unitWord() + ' average', data: rolling, borderColor: '#f59e0b', borderWidth: 2.5, tension: 0.35, pointRadius: 0, fill: false },
+                    { label: 'Overall trend', data: trendData, borderColor: 'rgba(255,255,255,0.45)', borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0, fill: false }
                 ]
             },
             options: {
