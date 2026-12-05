@@ -116,6 +116,59 @@ def fetch(token, days):
     return out
 
 
+LAT, LON = 29.6936, -95.1238   # Deer Park, TX
+
+
+def weather_hours(start, end, get=None):
+    """Hourly temp (F) and humidity (%) keyed 'YYYY-MM-DDTHH:00' from Open-Meteo (free, no key)."""
+    get = get or (lambda u: json.loads(urllib.request.urlopen(u, timeout=60).read()))
+    out = {}
+    q = (f'latitude={LAT}&longitude={LON}&hourly=temperature_2m,relative_humidity_2m'
+         f'&temperature_unit=fahrenheit&timezone=America%2FChicago')
+    today = datetime.now().date()
+    cut = today - timedelta(days=6)
+    ranges = []
+    if start <= cut:
+        ranges.append(('https://archive-api.open-meteo.com/v1/archive', start, min(end, cut)))
+    if end > cut:
+        ranges.append(('https://api.open-meteo.com/v1/forecast', max(start, cut), min(end, today)))
+    for base, a, b in ranges:
+        try:
+            h = get(f'{base}?{q}&start_date={a}&end_date={b}')['hourly']
+            for t, tf, rh in zip(h['time'], h['temperature_2m'], h['relative_humidity_2m']):
+                if tf is not None:
+                    out[t[:13] + ':00'] = (tf, rh)
+        except Exception as e:
+            print('Weather lookup failed:', e)
+    return out
+
+
+def fill_weather(path, get=None):
+    if not os.path.exists(path):
+        return 0
+    rows = json.load(open(path))
+    need = [r for r in rows if not r.get('indoor') and r.get('date') and (blank(r.get('temp')) or blank(r.get('humidity')))]
+    if not need:
+        return 0
+    ds = sorted(datetime.strptime(r['date'], '%Y-%m-%d').date() for r in need)
+    wx = weather_hours(ds[0], ds[-1], get)
+    n = 0
+    for r in need:
+        hh, mm = (r.get('time') or '18:00').split(':')[:2]
+        mid = datetime.strptime(r['date'], '%Y-%m-%d') + timedelta(hours=int(hh), minutes=int(mm) + (r.get('duration_min') or 0) / 2)
+        w = wx.get(mid.strftime('%Y-%m-%dT%H:00'))
+        if not w:
+            continue
+        if blank(r.get('temp')):
+            r['temp'] = round(w[0])
+        if blank(r.get('humidity')) and w[1] is not None:
+            r['humidity'] = round(w[1])
+        n += 1
+    if n:
+        json.dump(rows, open(path, 'w'), separators=(',', ':'))
+    return n
+
+
 def main(fetch_fn=fetch, detail_fn=None, token_fn=get_token, folder='.'):
     for m in import_files(folder):
         print(m)
@@ -143,6 +196,9 @@ def main(fetch_fn=fetch, detail_fn=None, token_fn=get_token, folder='.'):
             bucket.append(r)
     ra, rf, rn = merge(os.path.join(folder, 'runs.json'), runs)
     wa, wf, wn = merge(os.path.join(folder, 'walks.json'), walks)
+    wr = fill_weather(os.path.join(folder, 'runs.json'))
+    ww = fill_weather(os.path.join(folder, 'walks.json'))
+    print(f'Weather filled in: {wr} runs, {ww} walks.')
     print(f'Strava activities checked: {len(acts)}. Runs: {ra} new, {rf} filled in (total {rn}). Walks: {wa} new, {wf} filled in (total {wn}).')
 
 
