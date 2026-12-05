@@ -14,12 +14,22 @@ h3{font-size:17px;margin:20px 0 6px;color:#93c5fd}.sub{color:#9ca3af;font-size:1
 .good{color:#4ade80}.chart{position:relative;height:300px}ul{padding-left:20px}li{margin:4px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid #1f2a44;text-align:left}th{color:#9ca3af;font-weight:600}
 .verdict{background:linear-gradient(135deg,#14532d33,#1e3a8a33);border:1px solid #166534}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.hli{background:#111a2e;border:1px solid #1f2a44;border-radius:12px;padding:12px 14px;font-size:14px}.hli .t{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}.hli b{color:#fff}
+.month{border:1px solid #3b82f6;background:#3b82f610}.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:#3b82f633;color:#93c5fd;margin-left:8px;vertical-align:middle}
+.up{color:#4ade80}.down{color:#f87171}.flat{color:#9ca3af}
 </style></head><body><div class="wrap">
 <a href="index.html">← Back to dashboard</a>
 <h1>📈 Running Progression Analysis</h1>
 <div class="sub">Late 2025 to now · charts update automatically from your run data (outdoor runs only) · <span id="asof"></span></div>
 
 <div class="kpis" style="margin-top:16px" id="kpis"></div>
+
+<h2>✨ Highlights <span class="tag">auto-updating</span></h2>
+<div class="hl" id="hl"></div>
+
+<h2 id="cm-title">📅 This month</h2>
+<div class="card month" id="cm"></div>
 
 <h2>Training phases</h2>
 <div class="phase">
@@ -74,6 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 <h2>Overall conclusion</h2>
 <div class="card verdict"><p>You moved from run-walk training into sustained running by late spring, kept running through a tough Gulf Coast summer by deliberately controlling effort, built endurance beyond 10K in the fall, then turned that base into your fastest fully running 5K in November.</p>
 <p><b>The summer slowdown and the November reduction are evidence of better training judgment, not negative trends.</b></p></div>
+<div id="log-wrap" style="display:none"><h2>Month-by-month log <span class="tag">auto-written for each finished month</span></h2><div id="log"></div></div>
 </div>
 <script>
 Chart.defaults.color='#9ca3af';Chart.defaults.borderColor='#1f2a44';
@@ -101,5 +112,86 @@ function draw(runs){
  const rec=runs.filter(r=>r.date>='2026-11-01');
  new Chart(cRec,{type:'bar',data:{labels:rec.map(r=>r.label),datasets:[{label:'Distance (mi)',data:rec.map(r=>r.distance),backgroundColor:rec.map(r=>r.date=='2026-11-08'&&r.distance>3?'#facc15':'#60a5fa')}]},options:{...o,plugins:{tooltip:{callbacks:{afterLabel:c=>'Pace '+fp(rec[c.dataIndex].pace)+' /mi'}}}}});
 }
-fetch('runs.json?'+Date.now()).then(r=>r.json()).then(draw).catch(e=>document.getElementById('kpis').textContent='Could not load runs.json');
+const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const NOW=window.TEST_NOW||new Date();
+const pct=(a,b)=>b?Math.round((a-b)/b*100):null;
+const arrow=(d,good)=>d==null?'':(Math.abs(d)<0.3?'<span class="flat">→</span>':((d>0)==good?'<span class="up">▲</span>':'<span class="down">▼</span>'));
+function stats(R){const S=a=>a.reduce((x,y)=>x+y,0);const p=R.filter(r=>r.pace>0),d=S(p.map(r=>r.distance));
+ return{n:R.length,mi:S(R.map(r=>r.distance)),long:R.length?Math.max(...R.map(r=>r.distance)):0,pace:d?S(p.map(r=>r.pace*r.distance))/d:null,hr:avg(R.map(r=>r.avg_hr)),temp:avg(R.map(r=>r.temp)),cad:avg(R.map(r=>r.cadence))};}
+function analyze(key,g,all,partial){
+ const R=g[key]||[],ks=Object.keys(g).sort(),pk=ks.filter(k=>k<key);
+ const prevK=pk.at(-1),P=prevK?stats(g[prevK]):null,M=stats(R);
+ const prev3=pk.slice(-3).map(k=>stats(g[k]).mi),avg3=prev3.length?prev3.reduce((a,b)=>a+b,0)/prev3.length:null;
+ const before=all.filter(r=>r.date<key+'-01');const bLong=before.length?Math.max(...before.map(r=>r.distance)):0;
+ const b5=before.filter(r=>r.distance>=3&&r.pace>0).map(r=>r.pace);const bBest=b5.length?Math.min(...b5):null;
+ const hrMax=Math.max(...all.map(r=>r.max_hr||0))||190;
+ const out=[],dev=[],pos=[];
+ const y=+key.slice(0,4),m=+key.slice(5)-1,dim=new Date(y,m+1,0).getDate();
+ let proj=null;
+ if(!R.length) return {html:'<p>No runs logged yet this month. The analysis will appear after your first run.</p>'};
+ if(partial){const day=NOW.getDate();proj=day>=7?M.mi/day*dim:null;}
+ let vol=`<b>${M.n} run${M.n>1?'s':''}, ${M.mi.toFixed(1)} mi</b>`;
+ if(partial&&proj) vol+=` so far, on pace for about <b>${proj.toFixed(0)} mi</b> this month`;
+ else if(partial) vol+=' so far (too early in the month to judge volume)';
+ const cmp=partial?proj:M.mi;
+ if(avg3&&cmp!=null){const d=pct(cmp,avg3);vol+=d>15?`: <span class="up">building</span>, ${d}% above your recent 3-month average (${avg3.toFixed(0)} mi).`:d<-15?`: <span class="flat">lighter</span> than your recent 3-month average (${avg3.toFixed(0)} mi).`:`: <span class="flat">steady</span> with your recent 3-month average (${avg3.toFixed(0)} mi).`;
+  if(d<-15) dev.push('Volume is below your recent average; rebuild gradually toward your usual weekly rhythm.');
+  if(d>30) dev.push('Volume jumped sharply. Keep most of the extra miles easy.');}
+ else vol+='.';
+ out.push('<h3>Volume</h3><p>'+vol+'</p>');
+ let ds=`Longest run: <b>${M.long.toFixed(2)} mi</b>, average ${(M.mi/M.n).toFixed(2)} mi per run.`;
+ if(M.long>bLong+0.01){ds+=` <span class="up">New all-time longest run</span> (previous best ${bLong.toFixed(2)} mi).`;pos.push('New longest run: endurance is still growing.');}
+ else if(M.long>=5) pos.push('Long-run endurance is intact ('+M.long.toFixed(1)+' mi).');
+ out.push('<h3>Distance</h3><p>'+ds+'</p>');
+ if(M.pace&&P&&P.pace){const dp=(M.pace-P.pace)*60,dh=M.hr&&P.hr?M.hr-P.hr:null,dt=M.temp!=null&&P.temp!=null?M.temp-P.temp:null;
+  let t=`Average pace <b>${fp(M.pace)} /mi</b> (${dp<0?Math.round(-dp)+' sec faster':Math.round(dp)+' sec slower'} than ${FULL[+prevK.slice(5)-1]})`;
+  if(M.hr) t+=`, average heart rate <b>${Math.round(M.hr)} bpm</b>${dh!=null?' ('+(dh>=0?'+':'')+Math.round(dh)+')':''}`;
+  if(M.temp!=null) t+=`, average ${Math.round(M.temp)}°F${dt!=null?' ('+(dt>=0?'+':'')+Math.round(dt)+'°)':''}`;
+  t+='. ';
+  if(dp<-10&&(dh==null||dh<=2)){t+='<span class="up">Faster at the same or lower heart rate: a sign of improving aerobic fitness.</span>';pos.push('Running faster without a higher heart rate.');}
+  else if(dp<-10) t+='Faster, but with a higher heart rate: more of the running was at harder effort.';
+  else if(dp>10&&dt!=null&&dt>=5){t+='<span class="up">Slower in warmer weather: consistent with managing effort for heat, as in summer.</span>';pos.push('Effort controlled in warmer conditions.');}
+  else if(dp>10&&dh!=null&&dh<-2) t+='Slower with a lower heart rate: easier overall effort, which suits recovery or base building.';
+  else if(dp>10){t+='Slower without warmer weather or a lower heart rate: worth watching for fatigue.';dev.push('Pace slowed without a clear weather or effort reason; check sleep, stress and recovery.');}
+  else t+='Pace is holding steady.';
+  out.push('<h3>Pace, effort and heat</h3><p>'+t+'</p>');}
+ const best=R.filter(r=>r.distance>=3&&r.pace>0).sort((a,b)=>a.pace-b.pace)[0];
+ if(best&&bBest&&best.pace<bBest){out.push(`<h3>Performance</h3><p><span class="up">New fastest 3+ mile pace:</span> <b>${fp(best.pace)} /mi</b> over ${best.distance.toFixed(2)} mi on ${best.label}.</p>`);pos.push('New best sustained pace.');}
+ const hrR=R.filter(r=>r.avg_hr>0);if(hrR.length>=3){const lim=Math.round(0.8*hrMax),easy=hrR.filter(r=>r.avg_hr<lim).length,sh=Math.round(easy/hrR.length*100);
+  out.push(`<h3>Effort mix</h3><p>${sh}% of runs were easy effort (average heart rate under ${lim} bpm, 80% of your highest recorded ${hrMax} bpm).</p>`);
+  if(sh<50) dev.push('Most runs are moderate to hard. Make more of them genuinely easy.');else pos.push('A good share of genuinely easy running.');}
+ const wk=new Set(R.map(r=>{const d=new Date(r.date+'T12:00');d.setDate(d.getDate()-d.getDay());return d.toDateString()})).size;
+ out.push(`<h3>Consistency</h3><p>Runs spread across ${wk} week${wk>1?"s":""}${M.cad?', average cadence '+Math.round(M.cad)+' spm'+(P&&P.cad?' ('+(M.cad-P.cad>=0?'+':'')+Math.round(M.cad-P.cad)+')':''):''}.</p>`);
+ const li=a=>a.map(x=>'<li>'+x+'</li>').join('');
+ if(pos.length) out.push('<h3>Positives</h3><ul>'+li(pos)+'</ul>');
+ if(dev.length) out.push('<h3>Focus areas</h3><ul>'+li(dev)+'</ul>');
+ return {html:out.join('')};
+}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function highlights(all,g){
+ const H=[],S=a=>a.reduce((x,y)=>x+y,0),last=all.at(-1);
+ if(last) H.push(['Latest run',`<b>${last.distance.toFixed(2)} mi</b> on ${last.label} at ${fp(last.pace)} /mi${last.avg_hr?', '+Math.round(last.avg_hr)+' bpm':''}`]);
+ const ck=ymd(NOW).slice(0,7),pd=new Date(NOW.getFullYear(),NOW.getMonth()-1,1),pk=ymd(pd).slice(0,7),day=NOW.getDate();
+ const cm=S((g[ck]||[]).map(r=>r.distance)),pm=S((g[pk]||[]).filter(r=>+r.date.slice(8)<=day).map(r=>r.distance));
+ H.push(['Month to date',`<b>${cm.toFixed(1)} mi</b> vs ${pm.toFixed(1)} mi by day ${day} of ${FULL[pd.getMonth()]} ${arrow(cm-pm,true)}`]);
+ const ago=n=>{const d=new Date(NOW);d.setDate(d.getDate()-n);return ymd(d)};
+ const w1=S(all.filter(r=>r.date>ago(7)).map(r=>r.distance)),w4=S(all.filter(r=>r.date>ago(28)).map(r=>r.distance))/4;
+ H.push(['Last 7 days',`<b>${w1.toFixed(1)} mi</b> vs ${w4.toFixed(1)} mi weekly average over 4 weeks ${arrow(w1-w4,true)}`]);
+ const n28=all.filter(r=>r.date>ago(28)).length;H.push(['Consistency',`<b>${(n28/4).toFixed(1)} runs per week</b> over the last 4 weeks`]);
+ const lg=all.reduce((a,b)=>b.distance>a.distance?b:a,all[0]);H.push(['Longest run ever',`<b>${lg.distance.toFixed(2)} mi</b> on ${lg.label}${lg.date>ago(30)?' <span class="up">(new in the last 30 days!)</span>':''}`]);
+ const f=all.filter(r=>r.distance>=3&&r.pace>0).sort((a,b)=>a.pace-b.pace)[0];if(f)H.push(['Fastest 3+ mile pace',`<b>${fp(f.pace)} /mi</b> on ${f.label}${f.date>ago(30)?' <span class="up">(new in the last 30 days!)</span>':''}`]);
+ const rec=all.filter(r=>r.date>ago(30)&&r.temp!=null);if(rec.length){const hu=avg(rec.map(r=>r.humidity));H.push(['Recent conditions',`Average <b>${Math.round(avg(rec.map(r=>r.temp)))}°F</b>${hu?', '+Math.round(hu)+'% humidity':''} over the last 30 days`]);}
+ document.getElementById('hl').innerHTML=H.map(h=>`<div class="hli"><div class="t">${h[0]}</div>${h[1]}</div>`).join('');
+}
+function live(runs){
+ const all=runs.filter(r=>!r.indoor&&r.distance>0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ const g={};all.forEach(r=>{const k=r.date.slice(0,7);(g[k]=g[k]||[]).push(r)});
+ highlights(all,g);
+ const ck=ymd(NOW).slice(0,7);
+ document.getElementById('cm-title').innerHTML=`📅 This month: ${FULL[NOW.getMonth()]} ${NOW.getFullYear()} <span class="tag">updates with every run</span>`;
+ document.getElementById('cm').innerHTML=analyze(ck,g,all,true).html;
+ const done=Object.keys(g).filter(k=>k>'2026-11'&&k<ck).sort().reverse();
+ if(done.length){document.getElementById('log-wrap').style.display='';document.getElementById('log').innerHTML=done.map(k=>`<div class="card"><h3 style="margin-top:0">${FULL[+k.slice(5)-1]} ${k.slice(0,4)}</h3>${analyze(k,g,all,false).html}</div>`).join('');}
+}
+fetch('runs.json?'+Date.now()).then(r=>r.json()).then(j=>{draw(j);live(j)}).catch(e=>document.getElementById('kpis').textContent='Could not load runs.json');
 </script></body></html>
