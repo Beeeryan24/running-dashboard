@@ -18,6 +18,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 .hli{background:#111a2e;border:1px solid #1f2a44;border-radius:12px;padding:12px 14px;font-size:14px}.hli .t{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}.hli b{color:#fff}
 .month{border:1px solid #3b82f6;background:#3b82f610}.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:#3b82f633;color:#93c5fd;margin-left:8px;vertical-align:middle}
 .up{color:#4ade80}.down{color:#f87171}.flat{color:#9ca3af}
+.q{border-left:5px solid;border-radius:12px;background:#111a2e;padding:14px 16px;margin:12px 0}.q h3{margin:0 0 2px;color:#fff}.q .ph{font-weight:600;font-size:14px;margin-bottom:8px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.qs div{background:#0b1220;border-radius:8px;padding:8px;font-size:12px;color:#9ca3af}.qs b{display:block;font-size:16px;color:#fff}
 </style></head><body><div class="wrap">
 <a href="index.html">← Back to dashboard</a>
 <h1>📈 Running Progression Analysis</h1>
@@ -31,14 +33,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 <h2 id="cm-title">📅 This month</h2>
 <div class="card month" id="cm"></div>
 
-<h2>Training phases</h2>
-<div class="phase">
-<div class="ph" style="border-color:#a78bfa;background:#a78bfa14"><b>Late 2025 – early 2026</b>Beginner and run-walk development</div>
-<div class="ph" style="border-color:#60a5fa;background:#60a5fa14"><b>Spring 2026</b>Transition to sustained running</div>
-<div class="ph" style="border-color:#f97316;background:#f9731614"><b>Summer 2026</b>Continuous aerobic running under heat and humidity</div>
-<div class="ph" style="border-color:#4ade80;background:#4ade8014"><b>Fall 2026</b>Volume expansion and longer-distance development</div>
-<div class="ph" style="border-color:#facc15;background:#facc1514"><b>November 2026</b>Fast 5K, then deliberate recovery</div>
-</div>
+<h2>Training timeline <span class="tag">quarter by quarter</span></h2>
+<div class="sub" style="margin-bottom:6px">Each card covers one 3-month block. Numbers are worked out from your run data; arrows compare with the previous quarter (run and mile totals aren't compared until a quarter is finished).</div>
+<div id="qtl"></div>
 
 <h2>Monthly volume</h2>
 <div class="card"><div class="chart"><canvas id="cVol"></canvas></div><div class="sub">Bars: total miles per month. Line: number of runs.</div></div>
@@ -183,10 +180,33 @@ function highlights(all,g){
  const rec=all.filter(r=>r.date>ago(30)&&r.temp!=null);if(rec.length){const hu=avg(rec.map(r=>r.humidity));H.push(['Recent conditions',`Average <b>${Math.round(avg(rec.map(r=>r.temp)))}°F</b>${hu?', '+Math.round(hu)+'% humidity':''} over the last 30 days`]);}
  document.getElementById('hl').innerHTML=H.map(h=>`<div class="hli"><div class="t">${h[0]}</div>${h[1]}</div>`).join('');
 }
+
+const QN={
+'2025-3':['#a78bfa','Getting started','The first logged outdoor runs: short efforts that set the starting point for everything that followed.'],
+'2025-4':['#a78bfa','Beginner run-walk development','Building a routine with short run-walk outings. Frequency, not distance or pace, was the main gain.'],
+'2026-1':['#818cf8','Run-walk endurance building','Distances grew steadily within run-walk training, ending with the March 45:08 walk-run 5K as the first benchmark.'],
+'2026-2':['#60a5fa','Transition to sustained running','By April and May most runs became steady, continuous running. Volume and long-run distance rose as genuine running gains, not changes in run-walk ratios.'],
+'2026-3':['#f97316','Continuous aerobic running in summer heat','Pace was slowed on purpose to keep heart rate under control in Deer Park heat and humidity. Monthly volume held around 27 to 36 miles and the long run grew to five miles: successful aerobic effort management.'],
+'2026-4':['#4ade80','Volume expansion, fast 5K and recovery','September and October built endurance to 10K-plus long runs, which supported the fully running 5K on November 8 (about 43:50, 14:03 /mi). A planned recovery followed, with a controlled return including five miles on November 30.']};
+const QM=['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'];
+function timeline(all){
+ const q={};all.forEach(r=>{const k=r.date.slice(0,4)+'-'+(Math.floor((+r.date.slice(5,7)-1)/3)+1);(q[k]=q[k]||[]).push(r)});
+ const ks=Object.keys(q).sort(),cur=NOW.getFullYear()+'-'+(Math.floor(NOW.getMonth()/3)+1);let prev=null;
+ const html=ks.map(k=>{const M=stats(q[k]),n=QN[k]||['#9ca3af','Auto summary',null],qi=+k.slice(5)-1;
+  const a=(v,pv,good)=>pv==null||v==null?'':' '+arrow(v-pv,good);
+  const cell=(t,v,ar)=>`<div><b>${v}${ar||''}</b>${t}</div>`;
+  let note=n[2];
+  if(!note){const bits=[];if(prev){const d=pct(M.mi,prev.mi);bits.push(`Volume ${d>=0?'up':'down'} ${Math.abs(d)}% on the previous quarter`);if(M.pace&&prev.pace)bits.push(`pace ${M.pace<prev.pace?'faster':'slower'} by ${Math.round(Math.abs(M.pace-prev.pace)*60)} sec/mi`);if(M.long>prev.long)bits.push('a longer long run');}
+   note=(bits.length?bits.join(', ')+'.':'')+' See the monthly sections for detail.';}
+  const c=`<div class="q" style="border-color:${n[0]}"><h3>${QM[qi]} ${k.slice(0,4)}${k==cur?' <span class="tag">in progress</span>':''}</h3><div class="ph" style="color:${n[0]}">${n[1]}</div>
+  <div class="qs">${cell('runs',M.n,k==cur?'':a(M.n,prev&&prev.n,true))}${cell('miles',M.mi.toFixed(0),k==cur?'':a(M.mi,prev&&prev.mi,true))}${cell('longest run',M.long.toFixed(2)+' mi',a(M.long,prev&&prev.long,true))}${cell('avg pace',fp(M.pace),a(M.pace&&prev&&prev.pace?-(M.pace-prev.pace)*10:null,0,true))}${cell('avg heart rate',M.hr?Math.round(M.hr)+' bpm':'—')}${cell('avg temp',M.temp!=null?Math.round(M.temp)+'°F':'—')}</div><p style="margin:0">${note}</p></div>`;
+  prev=M;return c;}).join('');
+ document.getElementById('qtl').innerHTML=html;
+}
 function live(runs){
  const all=runs.filter(r=>!r.indoor&&r.distance>0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
  const g={};all.forEach(r=>{const k=r.date.slice(0,7);(g[k]=g[k]||[]).push(r)});
- highlights(all,g);
+ highlights(all,g); timeline(all);
  const ck=ymd(NOW).slice(0,7);
  document.getElementById('cm-title').innerHTML=`📅 This month: ${FULL[NOW.getMonth()]} ${NOW.getFullYear()} <span class="tag">updates with every run</span>`;
  document.getElementById('cm').innerHTML=analyze(ck,g,all,true).html;
