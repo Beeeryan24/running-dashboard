@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bryan's Running Progression</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+body{margin:0;background:#0b1220;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+a{color:#60a5fa}h1{font-size:28px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;color:#fff;border-bottom:1px solid #1f2a44;padding-bottom:6px}
+h3{font-size:17px;margin:20px 0 6px;color:#93c5fd}.sub{color:#9ca3af;font-size:14px}
+.card{background:#111a2e;border:1px solid #1f2a44;border-radius:14px;padding:16px;margin:14px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#111a2e;border:1px solid #1f2a44;border-radius:12px;padding:12px}.kpi b{display:block;font-size:22px;color:#fff}.kpi span{font-size:12px;color:#9ca3af}
+.phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ph{border-radius:12px;padding:12px;font-size:14px;border-left:5px solid}.ph b{display:block;color:#fff;margin-bottom:4px}
+.good{color:#4ade80}.chart{position:relative;height:300px}ul{padding-left:20px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid #1f2a44;text-align:left}th{color:#9ca3af;font-weight:600}
+.verdict{background:linear-gradient(135deg,#14532d33,#1e3a8a33);border:1px solid #166534}
+</style></head><body><div class="wrap">
+<a href="index.html">← Back to dashboard</a>
+<h1>📈 Running Progression Analysis</h1>
+<div class="sub">Late 2025 to now · charts update automatically from your run data (outdoor runs only) · <span id="asof"></span></div>
+
+<div class="kpis" style="margin-top:16px" id="kpis"></div>
+
+<h2>Training phases</h2>
+<div class="phase">
+<div class="ph" style="border-color:#a78bfa;background:#a78bfa14"><b>Late 2025 – early 2026</b>Beginner and run-walk development</div>
+<div class="ph" style="border-color:#60a5fa;background:#60a5fa14"><b>Spring 2026</b>Transition to sustained running</div>
+<div class="ph" style="border-color:#f97316;background:#f9731614"><b>Summer 2026</b>Continuous aerobic running under heat and humidity</div>
+<div class="ph" style="border-color:#4ade80;background:#4ade8014"><b>Fall 2026</b>Volume expansion and longer-distance development</div>
+<div class="ph" style="border-color:#facc15;background:#facc1514"><b>November 2026</b>Fast 5K, then deliberate recovery</div>
+</div>
+
+<h2>Monthly volume</h2>
+<div class="card"><div class="chart"><canvas id="cVol"></canvas></div><div class="sub">Bars: total miles per month. Line: number of runs.</div></div>
+
+<h2>Longest run each month</h2>
+<div class="card"><div class="chart"><canvas id="cLong"></canvas></div><div class="sub">Long-run growth, from about 4 miles to beyond 10K distance.</div></div>
+
+<h2>Pace vs. heat: effort management</h2>
+<div class="card"><div class="chart"><canvas id="cPace"></canvas></div><div class="sub">Average pace per month (faster is higher) against average temperature. Summer pace slowed on purpose to keep heart rate under control.</div></div>
+<div class="card"><div class="chart"><canvas id="cHR"></canvas></div><div class="sub">Average heart rate per month.</div></div>
+
+<h2>Summer: pace reduction was a positive training decision</h2>
+<p>The summer slowdown was <b>intentional effort regulation</b>, not a loss of fitness. Pace was reduced to stop heart rate climbing too high in Deer Park's heat and humidity. That makes the summer block more impressive:</p>
+<ul><li>Consistent running through difficult conditions</li><li>Long run expanded from about four miles to five</li><li>Monthly volume held around 27 to 36 miles</li><li>No chasing cool-weather pace at an inappropriate cardiovascular cost</li></ul>
+<p>Classification: <b class="good">successful aerobic effort management</b>. Pace alone understates the quality of this training.</p>
+
+<h2>The November 5K benchmark</h2>
+<div class="card"><table id="bench"><tr><th></th><th>March 2026</th><th>November 8, 2026</th></tr>
+<tr><td>Format</td><td>Walk-run</td><td>Fully running</td></tr>
+<tr><td>Time</td><td>45:08</td><td>≈ 43:50</td></tr>
+<tr><td>Pace</td><td>—</td><td>14:03 /mi</td></tr>
+<tr><td>Distance</td><td>5K</td><td>3.12 mi</td></tr>
+<tr><td>Avg HR</td><td>—</td><td>≈ 165 bpm</td></tr></table></div>
+<p>The raw improvement is about <b>1 minute 18 seconds</b>, but that understates the real progress: the move from <b>completing a 5K through walk-run management</b> to <b>racing the whole distance continuously at your fastest sustained pace</b>, backed by months of steady training that already included five- and six-mile runs.</p>
+
+<h2>November: planned recovery, not a negative</h2>
+<div class="card"><div class="chart"><canvas id="cRec"></canvas></div><div class="sub">Every run from November 1 on. The 5K is highlighted in yellow.</div></div>
+<p>A controlled return: fast 5K on November 8, reduced workload, then 3.26 mi (Nov 25), <b>5.00 mi (Nov 30)</b> and 3.01 mi (Dec 4). The five-miler showed the aerobic base survived the recovery period.</p>
+
+<h2>Updated positives</h2>
+<h3>You learned to separate pace from effort</h3><p>In summer you accepted slower pace to regulate strain; in November you let pace rise for a race. Telling easy-condition pace apart from performance pace is a developing runner skill.</p>
+<h3>Continuous running is established</h3><p>After April or May the data is mostly steady running, so gains in average and long-run distance are genuine continuous-running gains, not changes in run-walk ratios.</p>
+<h3>Your aerobic base supported the race</h3><p>September and October volume, including several 10K-distance long runs, gave far more endurance than a 5K needs, helping you hold the effort without walking.</p>
+<h3>You recovered without losing endurance</h3><p>The prescribed reduction worked: distance came back, including five miles before November ended.</p>
+
+<h2>Remaining development areas</h2>
+<ul><li>Keep distinguishing genuinely easy running from moderate steady running.</li>
+<li>Rebuild normal weekly structure now that race recovery is complete.</li>
+<li>Keep the summer lesson: control effort rather than obeying a fixed pace.</li>
+<li>Add faster work on purpose instead of letting ordinary runs drift toward race effort.</li>
+<li>Compare performances under similar weather and workout conditions, not just raw pace.</li></ul>
+
+<h2>Overall conclusion</h2>
+<div class="card verdict"><p>You moved from run-walk training into sustained running by late spring, kept running through a tough Gulf Coast summer by deliberately controlling effort, built endurance beyond 10K in the fall, then turned that base into your fastest fully running 5K in November.</p>
+<p><b>The summer slowdown and the November reduction are evidence of better training judgment, not negative trends.</b></p></div>
+</div>
+<script>
+Chart.defaults.color='#9ca3af';Chart.defaults.borderColor='#1f2a44';
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const avg=a=>{a=a.filter(v=>v!=null&&v>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const fp=p=>{if(p==null)return'—';let m=Math.floor(p),s=Math.round((p-m)*60);if(s==60){m++;s=0}return m+':'+String(s).padStart(2,'0')};
+function draw(runs){
+ runs=runs.filter(r=>!r.indoor&&r.distance>0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ const g={};runs.forEach(r=>{const k=r.date.slice(0,7);(g[k]=g[k]||[]).push(r)});
+ const ks=Object.keys(g).sort(),lab=ks.map(k=>MN[+k.slice(5)-1]+" '"+k.slice(2,4));
+ const sum=a=>a.reduce((x,y)=>x+y,0);
+ const miles=ks.map(k=>+sum(g[k].map(r=>r.distance)).toFixed(1)),cnt=ks.map(k=>g[k].length);
+ const lng=ks.map(k=>+Math.max(...g[k].map(r=>r.distance)).toFixed(2));
+ const pace=ks.map(k=>{const a=g[k].filter(r=>r.pace>0);const d=sum(a.map(r=>r.distance));return d?sum(a.map(r=>r.pace*r.distance))/d:null});
+ const temp=ks.map(k=>avg(g[k].map(r=>r.temp))),hr=ks.map(k=>avg(g[k].map(r=>r.avg_hr)));
+ const tot=sum(runs.map(r=>r.distance)),longest=Math.max(...runs.map(r=>r.distance));
+ const fast5=runs.filter(r=>r.distance>=3&&r.pace>0).sort((a,b)=>a.pace-b.pace)[0];
+ document.getElementById('asof').textContent='through '+(runs.at(-1)||{}).label;
+ document.getElementById('kpis').innerHTML=[[runs.length,'Outdoor runs'],[tot.toFixed(0)+' mi','Total distance'],[longest.toFixed(2)+' mi','Longest run'],[fast5?fp(fast5.pace)+' /mi':'—','Fastest 3+ mi pace'+(fast5?' ('+fast5.label+')':'')],[Math.max(...miles)+' mi','Biggest month']].map(x=>'<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ const o={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false}};
+ new Chart(cVol,{data:{labels:lab,datasets:[{type:'bar',label:'Miles',data:miles,backgroundColor:'#3b82f6aa',yAxisID:'y'},{type:'line',label:'Runs',data:cnt,borderColor:'#facc15',yAxisID:'y1',tension:.3}]},options:{...o,scales:{y:{title:{display:true,text:'Miles'}},y1:{position:'right',grid:{display:false},title:{display:true,text:'Runs'}}}}});
+ new Chart(cLong,{type:'line',data:{labels:lab,datasets:[{label:'Longest run (mi)',data:lng,borderColor:'#4ade80',backgroundColor:'#4ade8033',fill:true,tension:.3},{label:'10K (6.2 mi)',data:lab.map(()=>6.21),borderColor:'#9ca3af',borderDash:[6,6],pointRadius:0}]},options:o});
+ new Chart(cPace,{data:{labels:lab,datasets:[{type:'line',label:'Avg pace (min/mi)',data:pace,borderColor:'#f97316',yAxisID:'y',tension:.3},{type:'bar',label:'Avg temp (°F)',data:temp,backgroundColor:'#ef444455',yAxisID:'y1'}]},options:{...o,plugins:{tooltip:{callbacks:{label:c=>c.dataset.yAxisID=='y'?'Pace '+fp(c.raw)+' /mi':'Temp '+Math.round(c.raw)+'°F'}}},scales:{y:{reverse:true,ticks:{callback:fp},title:{display:true,text:'Pace'}},y1:{position:'right',grid:{display:false},title:{display:true,text:'°F'}}}}});
+ new Chart(cHR,{type:'line',data:{labels:lab,datasets:[{label:'Avg heart rate (bpm)',data:hr,borderColor:'#f43f5e',tension:.3,spanGaps:true}]},options:o});
+ const rec=runs.filter(r=>r.date>='2026-11-01');
+ new Chart(cRec,{type:'bar',data:{labels:rec.map(r=>r.label),datasets:[{label:'Distance (mi)',data:rec.map(r=>r.distance),backgroundColor:rec.map(r=>r.date=='2026-11-08'&&r.distance>3?'#facc15':'#60a5fa')}]},options:{...o,plugins:{tooltip:{callbacks:{afterLabel:c=>'Pace '+fp(rec[c.dataIndex].pace)+' /mi'}}}}});
+}
+fetch('runs.json?'+Date.now()).then(r=>r.json()).then(draw).catch(e=>document.getElementById('kpis').textContent='Could not load runs.json');
+</script></body></html>
