@@ -1,5 +1,4 @@
-"""Pulls new runs and walks from Strava and merges them into runs.json / walks.json.
-Existing entries are never overwritten, so your manual edits are kept."""
+"""Pulls new runs and walks from Strava (plus any health_runs.json / health_walks.json you upload)\nand merges them into runs.json / walks.json. Existing values are never overwritten; only blanks are filled."""
 import json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 
@@ -50,27 +49,60 @@ def make(a, kcal):
     }
 
 
-def exists(rows, new):
-    for r in rows:
-        if r['date'] != new['date']:
+def blank(v):
+    return v is None or v == '' or (isinstance(v, (int, float)) and not isinstance(v, bool) and v == 0)
+
+
+def find(rows, new, used):
+    """Best match: same day and same start time, else same day and closest distance (within 0.2 mi)."""
+    best, bestd = None, 0.2
+    for i, r in enumerate(rows):
+        if i in used or r.get('date') != new['date']:
             continue
-        if r.get('time') and r['time'] == new['time']:
-            return True
-        if abs(r['distance'] - new['distance']) < 0.2:
-            return True
-    return False
+        if r.get('time') and new.get('time') and r['time'] == new['time']:
+            return i
+        dd = abs((r.get('distance') or 0) - new['distance'])
+        if dd < bestd:
+            best, bestd = i, dd
+    return best
 
 
 def merge(path, new_rows):
+    """Adds new entries and fills in blanks on existing ones. Never overwrites a value that is already there."""
     rows = json.load(open(path)) if os.path.exists(path) else []
-    added = 0
+    added = filled = 0
+    used = set()
     for n in new_rows:
-        if not exists(rows, n):
-            rows.append(n); added += 1
+        i = find(rows, n, used)
+        if i is None:
+            rows.append(n); used.add(len(rows) - 1); added += 1
+            continue
+        used.add(i)
+        r, changed = rows[i], False
+        for k, v in n.items():
+            if k in ('date', 'label') or v is None:
+                continue
+            if k not in r or blank(r.get(k)):
+                if not blank(v) or k not in r:
+                    r[k] = v; changed = True
+        if changed:
+            filled += 1
     rows.sort(key=lambda r: (r['date'], r.get('time') or ''))
-    if added:
+    if added or filled:
         json.dump(rows, open(path, 'w'), separators=(',', ':'))
-    return added, len(rows)
+    return added, filled, len(rows)
+
+
+def import_files(folder):
+    """One-off imports: health_runs.json / health_walks.json placed in the repository are merged in, then removed."""
+    msgs = []
+    for src, dst in (('health_runs.json', 'runs.json'), ('health_walks.json', 'walks.json')):
+        p = os.path.join(folder, src)
+        if os.path.exists(p):
+            a, f, n = merge(os.path.join(folder, dst), json.load(open(p)))
+            os.remove(p)
+            msgs.append(f'{src}: {a} new, {f} filled in (total {n}).')
+    return msgs
 
 
 def fetch(token, days):
@@ -85,6 +117,8 @@ def fetch(token, days):
 
 
 def main(fetch_fn=fetch, detail_fn=None, token_fn=get_token, folder='.'):
+    for m in import_files(folder):
+        print(m)
     days = int(os.environ.get('DAYS') or 30)
     token = token_fn()
     acts = fetch_fn(token, days)
@@ -107,9 +141,9 @@ def main(fetch_fn=fetch, detail_fn=None, token_fn=get_token, folder='.'):
         r = make(a, kcal)
         if r:
             bucket.append(r)
-    ra, rn = merge(os.path.join(folder, 'runs.json'), runs)
-    wa, wn = merge(os.path.join(folder, 'walks.json'), walks)
-    print(f'Strava activities checked: {len(acts)}. New runs: {ra} (total {rn}). New walks: {wa} (total {wn}).')
+    ra, rf, rn = merge(os.path.join(folder, 'runs.json'), runs)
+    wa, wf, wn = merge(os.path.join(folder, 'walks.json'), walks)
+    print(f'Strava activities checked: {len(acts)}. Runs: {ra} new, {rf} filled in (total {rn}). Walks: {wa} new, {wf} filled in (total {wn}).')
 
 
 if __name__ == '__main__':
