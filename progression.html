@@ -18,8 +18,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 .hli{background:#111a2e;border:1px solid #1f2a44;border-radius:12px;padding:12px 14px;font-size:14px}.hli .t{font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em}.hli b{color:#fff}
 .month{border:1px solid #3b82f6;background:#3b82f610}.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:#3b82f633;color:#93c5fd;margin-left:8px;vertical-align:middle}
 .up{color:#4ade80}.down{color:#f87171}.flat{color:#9ca3af}
-.q{border-left:5px solid;border-radius:12px;background:#111a2e;padding:14px 16px;margin:12px 0}.q h3{margin:0 0 2px;color:#fff}.q .ph{font-weight:600;font-size:14px;margin-bottom:8px}
+.q .ph{font-weight:600;font-size:14px;margin-bottom:8px}
 .qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.qs div{background:#0b1220;border-radius:8px;padding:8px;font-size:12px;color:#9ca3af}.qs b{display:block;font-size:16px;color:#fff}
+details.ac,details.q{background:#111a2e;border:1px solid #1f2a44;border-radius:12px;margin:10px 0;overflow:hidden}
+details.q{border-left:5px solid}
+details.ac>summary,details.q>summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;position:relative}
+details.ac>summary::-webkit-details-marker,details.q>summary::-webkit-details-marker{display:none}
+details.ac>summary::after,details.q>summary::after{content:'▾';position:absolute;right:16px;top:14px;color:#9ca3af;transition:transform .2s}
+details[open].ac>summary::after,details[open].q>summary::after{transform:rotate(180deg)}
+details.ac>summary b{display:block;color:#fff;font-size:16px}details.ac>summary span{color:#9ca3af;font-size:14px}
+details.ac>*:not(summary),details.q>*:not(summary){margin-left:16px;margin-right:16px}details.ac>:last-child,details.q>:last-child{margin-bottom:16px}
+details.q h3{margin:0;color:#fff}.qsum{color:#d1d5db;font-size:14px;margin-top:6px}.more{font-size:12px;color:#60a5fa;margin-top:6px}details[open] .more{display:none}
 </style></head><body><div class="wrap">
 <a href="index.html">← Back to dashboard</a>
 <h1>📈 Running Progression Analysis</h1>
@@ -34,7 +43,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 <div class="card month" id="cm"></div>
 
 <h2>Training timeline <span class="tag">quarter by quarter</span></h2>
-<div class="sub" style="margin-bottom:6px">Each card covers one 3-month block. Numbers are worked out from your run data; arrows compare with the previous quarter (run and mile totals aren't compared until a quarter is finished).</div>
+<div class="sub" style="margin-bottom:6px">Each card covers one 3-month block; tap it for the full analysis. Numbers are worked out from your run data; arrows compare with the previous quarter (run and mile totals aren't compared until a quarter is finished).</div>
 <div id="qtl"></div>
 
 <h2>Monthly volume</h2>
@@ -47,40 +56,53 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 <div class="card"><div class="chart"><canvas id="cPace"></canvas></div><div class="sub">Average pace per month (faster is higher) against average temperature. Summer pace slowed on purpose to keep heart rate under control.</div></div>
 <div class="card"><div class="chart"><canvas id="cHR"></canvas></div><div class="sub">Average heart rate per month.</div></div>
 
-<h2>Summer: pace reduction was a positive training decision</h2>
-<p>The summer slowdown was <b>intentional effort regulation</b>, not a loss of fitness. Pace was reduced to stop heart rate climbing too high in Deer Park's heat and humidity. That makes the summer block more impressive:</p>
-<ul><li>Consistent running through difficult conditions</li><li>Long run expanded from about four miles to five</li><li>Monthly volume held around 27 to 36 miles</li><li>No chasing cool-weather pace at an inappropriate cardiovascular cost</li></ul>
-<p>Classification: <b class="good">successful aerobic effort management</b>. Pace alone understates the quality of this training.</p>
+<h2>November recovery</h2>
+<div class="card"><div class="chart"><canvas id="cRec"></canvas></div><div class="sub">Every run from November 1 on. The November 8 5K is highlighted in yellow.</div></div>
 
-<h2>The November 5K benchmark</h2>
-<div class="card"><table id="bench"><tr><th></th><th>March 2026</th><th>November 8, 2026</th></tr>
-<tr><td>Format</td><td>Walk-run</td><td>Fully running</td></tr>
-<tr><td>Time</td><td>45:08</td><td>≈ 43:50</td></tr>
-<tr><td>Pace</td><td>—</td><td>14:03 /mi</td></tr>
-<tr><td>Distance</td><td>5K</td><td>3.12 mi</td></tr>
-<tr><td>Avg HR</td><td>—</td><td>≈ 165 bpm</td></tr></table></div>
-<p>The raw improvement is about <b>1 minute 18 seconds</b>, but that understates the real progress: the move from <b>completing a 5K through walk-run management</b> to <b>racing the whole distance continuously at your fastest sustained pace</b>, backed by months of steady training that already included five- and six-mile runs.</p>
+<h2>Full analysis <span class="tag">tap a section to open</span></h2>
+<div class="sub" style="margin-bottom:6px">Based on the Apple Health export (Sep 29, 2025 – Dec 4, 2026), updated with your corrections about summer effort and November recovery.</div>
 
-<h2>November: planned recovery, not a negative</h2>
-<div class="card"><div class="chart"><canvas id="cRec"></canvas></div><div class="sub">Every run from November 1 on. The 5K is highlighted in yellow.</div></div>
-<p>A controlled return: fast 5K on November 8, reduced workload, then 3.26 mi (Nov 25), <b>5.00 mi (Nov 30)</b> and 3.01 mi (Dec 4). The five-miler showed the aerobic base survived the recovery period.</p>
+<details class="ac" open><summary><b>Overall assessment</b><span>Substantial, unmistakable progress: 155 runs, 408 miles, from one-mile sessions to 6.5-mile runs.</span></summary>
+<p>The most important change is not pace alone. It is the combination of:</p>
+<ul><li>Much longer continuous running</li><li>Higher routine weekly mileage</li><li>Lower heart rate at comparable or faster paces</li><li>Completing 3 to 5 miles regularly</li><li>Long runs beyond 6 miles</li><li>A move from short beginner sessions to sustained running</li></ul>
+<p>The export covers <b>155 runs</b> and <b>408.2 running miles</b> from September 29, 2025 to December 4, 2026, with a longest run of about <b>6.51 miles</b>. With more than a year of training and 400+ miles, you are no longer "fairly new to running," even though your running history is still young.</p>
+<p>Your progression is stronger than a pace-only reading suggests. You moved from run-walk training into sustained running by late spring, kept running through a tough Gulf Coast summer by deliberately controlling effort, built endurance beyond 10K in the fall, then converted that base into your fastest fully running 5K in November.</p></details>
 
-<h2>Updated positives</h2>
-<h3>You learned to separate pace from effort</h3><p>In summer you accepted slower pace to regulate strain; in November you let pace rise for a race. Telling easy-condition pace apart from performance pace is a developing runner skill.</p>
+<details class="ac"><summary><b>Cardiovascular efficiency</b><span>Twice the distance at about 13 bpm lower heart rate: the strongest finding in the data.</span></summary>
+<table><tr><th>First 30 vs. latest 30 runs</th><th>First 30</th><th>Latest 30</th></tr>
+<tr><td>Median distance</td><td>1.33 mi</td><td>3.04 mi</td></tr><tr><td>Average heart rate</td><td>≈ 168 bpm</td><td>≈ 155 bpm</td></tr><tr><td>Median pace</td><td>≈ 15:56 /mi</td><td>≈ 16:20 /mi</td></tr></table>
+<p>The small pace change can look unimpressive, but you are covering more than twice the typical distance at roughly 13 bpm lower. That is meaningful aerobic development.</p>
+<p><b>December 4 is a strong aerobic marker:</b> a full 5K distance at about 16:12 /mi with an average heart rate near 152. Earlier, shorter runs at a similar pace often averaged in the upper 160s.</p></details>
+
+<details class="ac"><summary><b>The November 5K benchmark</b><span>About 43:50 fully running vs. the 45:08 walk-run 5K in March.</span></summary>
+<table><tr><th></th><th>March 2026</th><th>November 8, 2026</th></tr>
+<tr><td>Format</td><td>Walk-run</td><td>Fully running</td></tr><tr><td>Time</td><td>45:08</td><td>≈ 43:50</td></tr><tr><td>Pace</td><td>—</td><td>14:03 /mi</td></tr><tr><td>Distance</td><td>5K</td><td>3.12 mi</td></tr><tr><td>Avg HR</td><td>—</td><td>≈ 165 bpm</td></tr></table>
+<p>The raw improvement is about <b>1 minute 18 seconds</b>, which badly understates the progress. The November effort was:</p>
+<ul><li>Fully running rather than supported by planned walking</li><li>Produced after months of steady continuous training</li><li>Part of a history that now includes five- and six-mile runs</li><li>Followed by a prescribed recovery</li></ul>
+<p>The real change is from <b>completing a 5K through walk-run management</b> to <b>racing the whole distance continuously at your fastest sustained pace</b>. The heart rate of about 165 shows a hard effort: it shows what you can do, not an everyday pace.</p></details>
+
+<details class="ac"><summary><b>Positives</b><span>Durability, lower heart-rate cost, long-term consistency and knowing pace from effort.</span></summary>
+<h3>Strong durability progression</h3><p>From roughly one-mile sessions to repeated 3-mile runs, 5-mile runs and two runs beyond 6 miles. That is your biggest achievement.</p>
+<h3>Lower heart-rate cost</h3><p>An ordinary three-mile run now averages in the low 150s, rather than needing upper-160s effort for much shorter work.</p>
+<h3>You learned to separate pace from effort</h3><p>In summer you accepted slower pace to control strain; in November you let pace rise for a race. Telling easy-condition pace apart from performance pace is a developing runner skill.</p>
 <h3>Continuous running is established</h3><p>After April or May the data is mostly steady running, so gains in average and long-run distance are genuine continuous-running gains, not changes in run-walk ratios.</p>
-<h3>Your aerobic base supported the race</h3><p>September and October volume, including several 10K-distance long runs, gave far more endurance than a 5K needs, helping you hold the effort without walking.</p>
-<h3>You recovered without losing endurance</h3><p>The prescribed reduction worked: distance came back, including five miles before November ended.</p>
+<h3>Consistency over a long period</h3><p>No brief surge followed by stopping: you ran in every month of the data.</p>
+<h3>Distance built without forcing pace</h3><p>That restraint likely helped you reach 5 to 6.5 miles. Constantly forcing pace would have made the progression less sustainable.</p>
+<h3>Your aerobic base supported the race, and survived recovery</h3><p>September and October, with several 10K-distance long runs, gave far more endurance than a 5K needs. After the planned reduction, you were back to five miles before November ended.</p>
+<h3>A well-rounded picture</h3><p>Faster 5K capability, lower-effort 5K completion, five-mile durability, 10K-plus distance and consistent three-run weeks. That says more than any single pace record.</p></details>
 
-<h2>Remaining development areas</h2>
-<ul><li>Keep distinguishing genuinely easy running from moderate steady running.</li>
-<li>Rebuild normal weekly structure now that race recovery is complete.</li>
-<li>Keep the summer lesson: control effort rather than obeying a fixed pace.</li>
-<li>Add faster work on purpose instead of letting ordinary runs drift toward race effort.</li>
-<li>Compare performances under similar weather and workout conditions, not just raw pace.</li></ul>
+<details class="ac"><summary><b>Development areas and limitations</b><span>Keep easy runs easy, rebuild weekly structure, judge runs by conditions not raw pace.</span></summary>
+<h3>Easy-run intensity</h3><p>Some three-mile runs average in the upper 150s or low-to-mid 160s. That suits a steady or hard run, but is too demanding if nearly every run lands there. December 4 shows about 16:10 /mi at an average heart rate near 152 is available: a better easy-running reference. Heart rate drifting into the upper 150s late in a run is fine; starting near 160 and climbing all run is the concern.</p>
+<h3>Rebuild weekly structure</h3><p>November's lighter schedule was planned race recovery, not inconsistency. With recovery complete, the next step is restoring a repeatable week.</p>
+<h3>Pace varies a lot</h3><p>Three-mile efforts range from about 14:03 to nearly 18:00 /mi, reflecting purpose, weather, fatigue, terrain and recovery. Compare performances under similar conditions, not by raw average pace alone.</p>
+<h3>Cadence</h3><p>Recent cadence is mostly mid-140s to low-150s, which is fine at your pace; there is no need to chase an arbitrary 180 spm. Cadence is most useful for comparing similar continuous runs. Very low late-run cadence can signal fatigue-related form changes.</p>
+<h3>Averages hide early interval structure</h3><p>Early run-walk averages blend running and walking, so some early "slow" records don't show your true running pace. That is why the continuous-distance gains matter more than raw pace comparisons.</p>
+<h3>Faster work on purpose</h3><p>Add one intentional faster effort a week rather than letting ordinary runs drift toward race effort, and keep the summer lesson of controlling effort over chasing a fixed pace.</p></details>
 
-<h2>Overall conclusion</h2>
-<div class="card verdict"><p>You moved from run-walk training into sustained running by late spring, kept running through a tough Gulf Coast summer by deliberately controlling effort, built endurance beyond 10K in the fall, then turned that base into your fastest fully running 5K in November.</p>
-<p><b>The summer slowdown and the November reduction are evidence of better training judgment, not negative trends.</b></p></div>
+<details class="ac"><summary><b>Bottom line</b><span>The limiter is no longer running continuously; it's effort distribution and consistency.</span></summary>
+<ul><li><b>2025:</b> learning to tolerate running</li><li><b>Early 2026:</b> extending toward 5K</li><li><b>Spring and summer 2026:</b> sustained running and repeatable 3-mile endurance, with heat managed by effort</li><li><b>Fall 2026:</b> a legitimate aerobic base and 10K-plus distance</li><li><b>November–December 2026:</b> fastest continuous 5K, planned recovery, and lower-heart-rate aerobic running</li></ul>
+<p>The next improvement will likely come from stacking steady weeks where most runs stay controlled, with one intentional faster effort and one gradually longer run.</p>
+<p><b>The summer slowdown and the November reduction are evidence of better training judgment, not negative trends.</b></p></details>
 <div id="log-wrap" style="display:none"><h2>Month-by-month log <span class="tag">auto-written for each finished month</span></h2><div id="log"></div></div>
 </div>
 <script>
@@ -181,13 +203,7 @@ function highlights(all,g){
  document.getElementById('hl').innerHTML=H.map(h=>`<div class="hli"><div class="t">${h[0]}</div>${h[1]}</div>`).join('');
 }
 
-const QN={
-'2025-3':['#a78bfa','Getting started','The first logged outdoor runs: short efforts that set the starting point for everything that followed.'],
-'2025-4':['#a78bfa','Beginner run-walk development','Building a routine with short run-walk outings. Frequency, not distance or pace, was the main gain.'],
-'2026-1':['#818cf8','Run-walk endurance building','Distances grew steadily within run-walk training, ending with the March 45:08 walk-run 5K as the first benchmark.'],
-'2026-2':['#60a5fa','Transition to sustained running','By April and May most runs became steady, continuous running. Volume and long-run distance rose as genuine running gains, not changes in run-walk ratios.'],
-'2026-3':['#f97316','Continuous aerobic running in summer heat','Pace was slowed on purpose to keep heart rate under control in Deer Park heat and humidity. Monthly volume held around 27 to 36 miles and the long run grew to five miles: successful aerobic effort management.'],
-'2026-4':['#4ade80','Volume expansion, fast 5K and recovery','September and October built endurance to 10K-plus long runs, which supported the fully running 5K on November 8 (about 43:50, 14:03 /mi). A planned recovery followed, with a controlled return including five miles on November 30.']};
+const QN={"2025-3": ["#a78bfa", "Getting started", "First logged outdoor runs: short Couch-to-5K style sessions that set the starting point.", "<p>Your running history begins here with short early sessions, including Couch-to-5K style workouts under a mile. They count: they are the baseline every later gain is measured against.</p><p>At this stage running was new, sessions were brief and heart rate rose quickly. The goal was simply learning to tolerate running.</p>"], "2025-4": ["#a78bfa", "Beginner run-walk development", "Short run-walk sessions at a high heart rate: about 1.3 miles typical, average HR near 168.", "<p>Your first 30 recorded runs had a median distance of about <b>1.33 miles</b>, a median pace of about <b>15:56 /mi</b> and an average heart rate near <b>168 bpm</b>.</p><p>Those numbers reflect early run-walk development:</p><ul><li>Shorter sessions</li><li>High cardiovascular cost</li><li>Limited continuous-running endurance</li><li>Heart rate rising quickly even at a modest average pace</li></ul><p>Early pace was not \"slow running\" in the physical sense. It was relatively expensive work for your body. Average distance reached about 1.56 miles by December.</p><p>Run-walk averages blend running and walking, so these early paces understate your actual running-segment speed.</p>"], "2026-1": ["#818cf8", "Endurance expansion", "First major breakthrough: average run grew from 1.56 to nearly 3 miles, ending with the March 45:08 walk-run 5K.", "<p>This was your first major breakthrough period. Average run distance climbed month after month:</p><table><tr><th>Month</th><th>Avg distance</th></tr><tr><td>December 2025</td><td>1.56 mi</td></tr><tr><td>January 2026</td><td>2.18 mi</td></tr><tr><td>February 2026</td><td>2.38 mi</td></tr><tr><td>March 2026</td><td>2.95 mi</td></tr></table><p>By March you were not just stretching single workouts: you were sustaining about <b>35 to 41 miles per month</b>, with long runs approaching four miles.</p><p>The March 5K was a <b>45:08 walk-run</b>. It belonged to a transitional phase and was not the ceiling of your ability, as November later proved.</p>"], "2026-2": ["#60a5fa", "Transition to sustained running", "By April and May most runs became continuous running; the long run reached 4.51 miles in June.", "<p>April continued the build, with average distance reaching <b>3.18 miles</b>. By April and May, most workouts became steady, continuous runs rather than run-walk.</p><p>That matters for reading the data: from here on, gains in average and long-run distance are <b>genuine continuous-running gains</b>, not changes in run-walk ratios.</p><p>The long run reached <b>4.51 miles in June</b>, and monthly volume settled into a repeatable range. Your continuous-running base started here, about six months before the fast November 5K.</p>"], "2026-3": ["#f97316", "Summer: effort managed for heat", "Pace slowed on purpose to control heart rate in Deer Park heat; volume held at 27–36 mi/month and the long run hit 5 miles.", "<p>Median pace drifted into the <b>16:30 to 17:00 /mi</b> range. This was <b>intentional effort regulation</b>, not lost fitness: you slowed down to stop heart rate climbing too high in Deer Park's heat and humidity.</p><p>That makes this block more impressive:</p><ul><li>Consistent running through difficult conditions</li><li>Distances markedly longer than in 2025</li><li>Monthly volume held around <b>27 to 36 miles</b></li><li>Long run extended to <b>5.01 miles in July</b></li><li>No chasing cool-weather pace at an inappropriate heart-rate cost</li></ul><p>Verdict: <b>successful aerobic effort management</b>, an endurance-building block rather than a performance block. Pace alone understates its quality. It also shows a key skill: separating pace from effort.</p>"], "2026-4": ["#4ade80", "Peak volume, fast 5K and recovery", "Your strongest block: 45+ mile months and 6.3–6.5 mile long runs, a fully running 5K in about 43:50, then planned recovery.", "<h3>Your strongest training block</h3><table><tr><th>Month</th><th>Miles</th><th>Avg per run</th></tr><tr><td>September</td><td>46.45</td><td>3.57 mi</td></tr><tr><td>October</td><td>44.67</td><td>3.72 mi</td></tr></table><ul><li>Long runs progressed to <b>6.30 and 6.51 miles</b></li><li>Repeated weeks of about 9 to 13 miles</li><li>Several three-run weeks without a slump the following week</li></ul><p>That is a real aerobic base: a 5K is no longer near the edge of your distance capacity.</p><h3>November 8: the fast 5K</h3><p><b>3.12 mi at 14:03 /mi, about 43:50</b>, average HR about 165, run continuously. That's about 1:18 faster than March's walk-run 5K, but the real change is from managing a 5K with walk breaks to racing all of it.</p><h3>Planned recovery, then a controlled return</h3><table><tr><th>Date</th><th>Distance</th><th>Pace</th><th>Avg HR</th></tr><tr><td>Nov 8</td><td>3.12 mi</td><td>14:03</td><td>≈165</td></tr><tr><td>Nov 25</td><td>3.26 mi</td><td>15:54</td><td>≈156</td></tr><tr><td>Nov 30</td><td>5.00 mi</td><td>15:41</td><td>≈158</td></tr><tr><td>Dec 4</td><td>3.01 mi</td><td>16:12</td><td>≈152</td></tr></table><p>The lighter November was prescribed race recovery, not inconsistency. The five-miler on November 30 showed your endurance came through intact, and December 4 (a 5K distance at about 152 bpm) is a strong easy-effort marker.</p><p><b>Next:</b> rebuild a repeatable week, keep most runs genuinely easy, and add one intentional faster effort plus one gradually longer run.</p>"]};
 const QM=['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'];
 function timeline(all){
  const q={};all.forEach(r=>{const k=r.date.slice(0,4)+'-'+(Math.floor((+r.date.slice(5,7)-1)/3)+1);(q[k]=q[k]||[]).push(r)});
@@ -198,8 +214,8 @@ function timeline(all){
   let note=n[2];
   if(!note){const bits=[];if(prev){const d=pct(M.mi,prev.mi);bits.push(`Volume ${d>=0?'up':'down'} ${Math.abs(d)}% on the previous quarter`);if(M.pace&&prev.pace)bits.push(`pace ${M.pace<prev.pace?'faster':'slower'} by ${Math.round(Math.abs(M.pace-prev.pace)*60)} sec/mi`);if(M.long>prev.long)bits.push('a longer long run');}
    note=(bits.length?bits.join(', ')+'.':'')+' See the monthly sections for detail.';}
-  const c=`<div class="q" style="border-color:${n[0]}"><h3>${QM[qi]} ${k.slice(0,4)}${k==cur?' <span class="tag">in progress</span>':''}</h3><div class="ph" style="color:${n[0]}">${n[1]}</div>
-  <div class="qs">${cell('runs',M.n,k==cur?'':a(M.n,prev&&prev.n,true))}${cell('miles',M.mi.toFixed(0),k==cur?'':a(M.mi,prev&&prev.mi,true))}${cell('longest run',M.long.toFixed(2)+' mi',a(M.long,prev&&prev.long,true))}${cell('avg pace',fp(M.pace),a(M.pace&&prev&&prev.pace?-(M.pace-prev.pace)*10:null,0,true))}${cell('avg heart rate',M.hr?Math.round(M.hr)+' bpm':'—')}${cell('avg temp',M.temp!=null?Math.round(M.temp)+'°F':'—')}</div><p style="margin:0">${note}</p></div>`;
+    const c=`<details class="q" style="border-color:${n[0]}"><summary><h3>${QM[qi]} ${k.slice(0,4)}${k==cur?' <span class="tag">in progress</span>':''}</h3><div class="ph" style="color:${n[0]}">${n[1]}</div>
+  <div class="qs">${cell('runs',M.n,k==cur?'':a(M.n,prev&&prev.n,true))}${cell('miles',M.mi.toFixed(0),k==cur?'':a(M.mi,prev&&prev.mi,true))}${cell('longest run',M.long.toFixed(2)+' mi',a(M.long,prev&&prev.long,true))}${cell('avg pace',fp(M.pace),a(M.pace&&prev&&prev.pace?-(M.pace-prev.pace)*10:null,0,true))}${cell('avg heart rate',M.hr?Math.round(M.hr)+' bpm':'—')}${cell('avg temp',M.temp!=null?Math.round(M.temp)+'°F':'—')}</div><div class="qsum">${n[2]||note}</div><div class="more">Tap for full analysis ▾</div></summary>${n[3]||'<p>'+note+'</p>'}</details>`;
   prev=M;return c;}).join('');
  document.getElementById('qtl').innerHTML=html;
 }
